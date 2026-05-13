@@ -17,6 +17,16 @@ import {
   AlertTriangle,
   Shield,
 } from "lucide-react"
+import { MapContainer, TileLayer, Marker } from "react-leaflet"
+import "leaflet/dist/leaflet.css"
+
+function parseLocation(loc: string): [number, number] | null {
+  const parts = loc.split(",").map(Number)
+  if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+    return [parts[0], parts[1]]
+  }
+  return null
+}
 
 export function ReportForm() {
   const [imagePreview, setImagePreview] = useState<string | null>(null)
@@ -231,6 +241,24 @@ export function ReportForm() {
               {isLocating ? "Detecting..." : "Auto Detect"}
             </Button>
           </div>
+          {gpsLocation && parseLocation(gpsLocation) && (
+            <div className="mt-3 overflow-hidden rounded-xl border border-border h-48 w-full relative z-0">
+               <MapContainer
+                  key={gpsLocation} // Re-mounts if location string changes
+                  center={parseLocation(gpsLocation) as [number, number]}
+                  zoom={15}
+                  className="h-full w-full"
+                  style={{ height: "100%", width: "100%" }}
+                  zoomControl={false}
+                >
+                  <TileLayer
+                    attribution='&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
+                    url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+                  />
+                  <Marker position={parseLocation(gpsLocation) as [number, number]} />
+                </MapContainer>
+            </div>
+          )}
         </div>
 
         {/* Description */}

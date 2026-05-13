@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { Shield, ArrowRight } from "lucide-react"
 
@@ -28,16 +28,16 @@ export function HeroSection() {
 
           <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
             <Button asChild size="lg" className="gap-2 rounded-xl px-6">
-              <Link href="/report">
+              <Link to="/report">
                 Report Area
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="rounded-xl px-6">
-              <Link href="/reports">View Reports</Link>
+              <Link to="/reports">View Reports</Link>
             </Button>
             <Button asChild variant="secondary" size="lg" className="rounded-xl px-6">
-              <Link href="/officer">Officer Login</Link>
+              <Link to="/officer">Officer Login</Link>
             </Button>
           </div>
         </div>

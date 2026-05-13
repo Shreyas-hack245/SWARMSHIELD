@@ -1,5 +1,5 @@
 import { Shield } from "lucide-react"
-import Link from "next/link"
+import { Link } from "react-router-dom"
 
 export function Footer() {
   return (
@@ -24,22 +24,22 @@ export function Footer() {
             <h3 className="mb-3 text-sm font-semibold text-foreground">Quick Links</h3>
             <ul className="flex flex-col gap-2">
               <li>
-                <Link href="/" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                <Link to="/" className="text-sm text-muted-foreground transition-colors hover:text-primary">
                   Home
                 </Link>
               </li>
               <li>
-                <Link href="/report" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                <Link to="/report" className="text-sm text-muted-foreground transition-colors hover:text-primary">
                   Report Area
                 </Link>
               </li>
               <li>
-                <Link href="/reports" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                <Link to="/reports" className="text-sm text-muted-foreground transition-colors hover:text-primary">
                   View Reports
                 </Link>
               </li>
               <li>
-                <Link href="/officer" className="text-sm text-muted-foreground transition-colors hover:text-primary">
+                <Link to="/officer" className="text-sm text-muted-foreground transition-colors hover:text-primary">
                   Officer Login
                 </Link>
               </li>
