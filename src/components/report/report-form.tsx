@@ -71,6 +71,7 @@ export function ReportForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLocating, setIsLocating] = useState(false)
   const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [detectedRiskLevel, setDetectedRiskLevel] = useState<string | null>(null)
   const [submittedReport, setSubmittedReport] = useState<Report | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -84,6 +85,7 @@ export function ReportForm() {
     // Mocking Gemini AI analysis delay
     setTimeout(() => {
       setDescription("The uploaded image appears to show stagnant wastewater near a construction area, with exposed pipes, muddy ground, and poor drainage conditions. This environment may contribute to water contamination, mosquito breeding, foul odor, and potential public health risks for nearby residents and workers.")
+      setDetectedRiskLevel("High") // Hardcoded for now
       setIsAnalyzing(false)
     }, 2500)
   }
@@ -96,6 +98,7 @@ export function ReportForm() {
       const reader = new FileReader()
       reader.onloadend = () => {
         setImagePreview(reader.result as string)
+        setDetectedRiskLevel(null) // Reset if image changes
       }
       reader.readAsDataURL(file)
     }
@@ -133,6 +136,7 @@ export function ReportForm() {
         district,
         gpsLocation,
         description,
+        riskLevel: detectedRiskLevel as any || undefined,
       })
       setSubmittedReport(report)
       setIsSubmitting(false)
@@ -234,6 +238,7 @@ export function ReportForm() {
             setDistrict("")
             setGpsLocation("")
             setDescription("")
+            setDetectedRiskLevel(null)
           }}
         >
           Submit Another Report
@@ -384,6 +389,41 @@ export function ReportForm() {
             required 
           />
         </div>
+
+        {/* Live AI Analysis Results in Form */}
+        {detectedRiskLevel && (
+          <div className="rounded-xl border border-primary/20 bg-primary/5 overflow-hidden text-left shadow-sm animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="bg-primary/10 px-4 py-2 border-b border-primary/10 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-primary" />
+                <h3 className="font-bold text-xs text-primary uppercase tracking-wider">Gemini AI Insights</h3>
+              </div>
+              <Badge className={cn("px-2 py-0 text-[10px] font-bold uppercase", riskColors[detectedRiskLevel])}>
+                {detectedRiskLevel} Risk
+              </Badge>
+            </div>
+            
+            <div className="p-4 grid sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest block">Detected Hazards</span>
+                <ul className="text-xs space-y-1 text-foreground font-medium">
+                  <li className="flex items-center gap-2 text-destructive"><div className="h-1 w-1 rounded-full bg-destructive shrink-0" /> Stagnant water detected</li>
+                  <li className="flex items-center gap-2 text-destructive"><div className="h-1 w-1 rounded-full bg-destructive shrink-0" /> Potential breeding ground</li>
+                </ul>
+              </div>
+              <div className="space-y-2">
+                <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest block">Health Urgency</span>
+                <div className="flex items-center gap-2">
+                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                    <div className="h-full bg-destructive w-[90%]" />
+                  </div>
+                  <span className="text-[10px] font-bold text-destructive">9/10</span>
+                </div>
+                <p className="text-[10px] text-muted-foreground italic leading-tight">High risk of Dengue/Malaria transmission.</p>
+              </div>
+            </div>
+          </div>
+        )}
 
         <Button type="submit" size="lg" className="w-full rounded-xl gap-2 h-14 text-base font-bold shadow-xl shadow-primary/10 hover:shadow-primary/20 transition-all active:scale-[0.98]" disabled={isSubmitting}>
           {isSubmitting ? (

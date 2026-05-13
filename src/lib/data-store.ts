@@ -216,9 +216,10 @@ export function addReport(data: {
   district: string
   gpsLocation: string
   description: string
+  riskLevel?: RiskLevel
 }): Report {
   const riskLevels: RiskLevel[] = ["Low", "Medium", "High"]
-  const riskLevel = riskLevels[Math.floor(Math.random() * riskLevels.length)]
+  const riskLevel = data.riskLevel || riskLevels[Math.floor(Math.random() * riskLevels.length)]
   
   const report: Report = {
     id: String(Date.now()),
