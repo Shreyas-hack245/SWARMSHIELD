@@ -1,74 +1,96 @@
-import { Camera, Cpu, CheckCircle, ArrowRight } from "lucide-react"
+import { Camera, BrainCircuit, Activity, MapPin, ShieldAlert, CheckCircle2, ArrowRight, Sparkles } from "lucide-react"
 
-const steps = [
+const pipelineSteps = [
   {
-    number: "01",
-    title: "Upload Photo",
-    description: "Citizens capture and upload photos of stagnant water or hazardous areas using their smartphone.",
     icon: Camera,
-    color: "bg-primary/10 text-primary",
+    title: "Citizen Uploads Image",
+    color: "text-blue-500",
+    bgColor: "bg-blue-500/10",
+    borderColor: "border-blue-500/20"
   },
   {
-    number: "02",
-    title: "Automatic Risk Detection",
-    description: "Our AI analyzes the image, detects risk levels, and categorizes the threat severity automatically.",
-    icon: Cpu,
-    color: "bg-accent/10 text-accent",
+    icon: BrainCircuit,
+    title: "Gemini AI Analyzes Hazard",
+    color: "text-purple-500",
+    bgColor: "bg-purple-500/10",
+    borderColor: "border-purple-500/20"
   },
   {
-    number: "03",
-    title: "Government Action & Cleanup",
-    description: "Health officers are notified, assigned cleanup tasks, and mark areas as safe after remediation.",
-    icon: CheckCircle,
-    color: "bg-success/10 text-success",
+    icon: Activity,
+    title: "Risk Score Generated",
+    color: "text-destructive",
+    bgColor: "bg-destructive/10",
+    borderColor: "border-destructive/20"
   },
+  {
+    icon: MapPin,
+    title: "Location Mapped",
+    color: "text-orange-500",
+    bgColor: "bg-orange-500/10",
+    borderColor: "border-orange-500/20"
+  },
+  {
+    icon: ShieldAlert,
+    title: "Authorities Notified",
+    color: "text-primary",
+    bgColor: "bg-primary/10",
+    borderColor: "border-primary/20"
+  },
+  {
+    icon: CheckCircle2,
+    title: "Cleanup Tracked",
+    color: "text-success",
+    bgColor: "bg-success/10",
+    borderColor: "border-success/20"
+  }
 ]
 
 export function HowItWorks() {
   return (
-    <section className="py-16 lg:py-24">
+    <section className="py-16 lg:py-24 bg-muted/20">
       <div className="mx-auto max-w-7xl px-4 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        <div className="mx-auto max-w-2xl text-center mb-16">
+          <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 mb-6">
+            <Sparkles className="h-4 w-4 text-primary" />
+            <span className="text-sm font-medium text-primary">Powered by Gemini AI</span>
+          </div>
           <h2
-            className="text-balance text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+            className="text-balance text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
             style={{ fontFamily: "var(--font-heading)" }}
           >
-            How It Works
+            How Swarm Intelligence Works
           </h2>
-          <p className="mt-4 text-pretty leading-relaxed text-muted-foreground">
-            Three simple steps from citizen report to government cleanup action.
+          <p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
+            A seamless pipeline connecting citizens, advanced AI, and local authorities to eliminate public health hazards.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-8 lg:grid-cols-3">
-          {steps.map((step, index) => (
-            <div key={step.number} className="relative">
-              <div className="group rounded-2xl border border-border bg-card p-8 transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5">
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-14 w-14 items-center justify-center rounded-xl ${step.color}`}>
-                    <step.icon className="h-7 w-7" />
-                  </div>
-                  <span
-                    className="text-3xl font-bold text-muted-foreground/30"
-                    style={{ fontFamily: "var(--font-heading)" }}
-                  >
-                    {step.number}
-                  </span>
+        {/* Pipeline Graphic */}
+        <div className="relative mx-auto max-w-5xl">
+          {/* Connecting Line (Desktop) */}
+          <div className="absolute top-1/2 left-0 w-full h-1 bg-border/50 -translate-y-1/2 hidden md:block z-0" />
+          
+          <div className="grid grid-cols-2 md:grid-cols-6 gap-6 relative z-10">
+            {pipelineSteps.map((step, index) => (
+              <div key={index} className="flex flex-col items-center group">
+                <div className={`w-16 h-16 rounded-2xl border ${step.borderColor} ${step.bgColor} flex items-center justify-center mb-4 transition-transform group-hover:scale-110 shadow-sm bg-background`}>
+                  <step.icon className={`h-8 w-8 ${step.color}`} />
                 </div>
-                <h3 className="mt-6 text-xl font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{step.description}</p>
+                <h3 className="text-sm font-bold text-center text-foreground max-w-[120px] leading-tight">
+                  {step.title}
+                </h3>
+                
+                {/* Mobile connecting arrow */}
+                {index % 2 === 0 && index < pipelineSteps.length - 1 && (
+                  <ArrowRight className="h-5 w-5 text-muted-foreground/30 mt-4 md:hidden rotate-90" />
+                )}
               </div>
-
-              {/* Arrow connector (hidden on last item and mobile) */}
-              {index < steps.length - 1 && (
-                <div className="absolute right-0 top-1/2 hidden -translate-y-1/2 translate-x-1/2 lg:block">
-                  <ArrowRight className="h-5 w-5 text-muted-foreground/30" />
-                </div>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+
       </div>
     </section>
   )
 }
+
