@@ -153,6 +153,11 @@ export function OfficerDashboard() {
 
   const pendingCount = reports.filter((r) => r.status === "Pending").length
   const cleanedCount = reports.filter((r) => r.status === "Cleaned").length
+  const highRiskCount = reports.filter((r) => r.riskLevel === "High").length
+  
+  // Mock analytics
+  const mostAffected = "Bengaluru Urban"
+  const avgResponseTime = "4.2 Hours"
 
   return (
     <div className="bg-background py-10 lg:py-16">
@@ -162,16 +167,16 @@ export function OfficerDashboard() {
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5">
               <Shield className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Officer Dashboard</span>
+              <span className="text-sm font-medium text-primary">Government Command Center</span>
             </div>
             <h1
               className="text-3xl font-bold tracking-tight text-foreground"
               style={{ fontFamily: "var(--font-heading)" }}
             >
-              Manage Reports
+              Health Officer Dashboard
             </h1>
             <p className="mt-1 text-muted-foreground">
-              Review, investigate, and mark reports as cleaned.
+              Monitor active hazards, analyze risk trends, and dispatch cleanup crews.
             </p>
           </div>
           <Button
@@ -184,26 +189,54 @@ export function OfficerDashboard() {
           </Button>
         </div>
 
-        {/* Stats */}
-        <div className="mb-6 grid gap-3 sm:grid-cols-3">
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Total Reports</p>
-            <p className="text-2xl font-bold text-primary" style={{ fontFamily: "var(--font-heading)" }}>
-              {reports.length}
-            </p>
-          </div>
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Pending Action</p>
-            <p className="text-2xl font-bold text-warning" style={{ fontFamily: "var(--font-heading)" }}>
+        {/* Advanced Stats */}
+        <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm relative overflow-hidden">
+            <div className="absolute right-0 top-0 p-4 opacity-10"><AlertTriangle className="h-16 w-16 text-destructive" /></div>
+            <p className="text-sm font-medium text-muted-foreground">Total Active Hazards</p>
+            <p className="text-4xl font-extrabold text-foreground mt-2" style={{ fontFamily: "var(--font-heading)" }}>
               {pendingCount}
             </p>
-          </div>
-          <div className="rounded-xl border border-border bg-card px-4 py-3">
-            <p className="text-xs text-muted-foreground">Cleaned</p>
-            <p className="text-2xl font-bold text-success" style={{ fontFamily: "var(--font-heading)" }}>
-              {cleanedCount}
+            <p className="text-xs text-destructive mt-2 font-medium flex items-center gap-1">
+              <span className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+              {highRiskCount} High Risk Areas
             </p>
           </div>
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm relative overflow-hidden">
+            <div className="absolute right-0 top-0 p-4 opacity-10"><CheckCircle className="h-16 w-16 text-success" /></div>
+            <p className="text-sm font-medium text-muted-foreground">Cleaned Today</p>
+            <p className="text-4xl font-extrabold text-success mt-2" style={{ fontFamily: "var(--font-heading)" }}>
+              {cleanedCount}
+            </p>
+            <p className="text-xs text-muted-foreground mt-2 font-medium">
+              +12% from yesterday
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Avg. Response Time</p>
+            <p className="text-3xl font-bold text-foreground mt-2" style={{ fontFamily: "var(--font-heading)" }}>
+              {avgResponseTime}
+            </p>
+            <div className="mt-3 h-1.5 w-full bg-muted rounded-full overflow-hidden">
+              <div className="h-full bg-primary w-[75%]" />
+            </div>
+            <p className="text-[10px] text-muted-foreground mt-2 text-right">Target: &lt; 2 Hrs</p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+            <p className="text-sm font-medium text-muted-foreground">Most Affected District</p>
+            <p className="text-xl font-bold text-warning mt-2 leading-tight">
+              {mostAffected}
+            </p>
+            <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3" />
+              Dispatching additional crews
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-4 border-b border-border pb-4 flex justify-between items-center">
+          <h2 className="text-xl font-bold text-foreground">Recent Hazard Reports</h2>
+          <Badge variant="outline" className="bg-muted">Live Feed</Badge>
         </div>
 
         {/* Reports list */}
@@ -213,41 +246,47 @@ export function OfficerDashboard() {
               day: "numeric",
               month: "short",
               year: "numeric",
+              hour: "2-digit",
+              minute: "2-digit"
             })
 
             return (
               <div
                 key={report.id}
-                className="overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-primary/20"
+                className="overflow-hidden rounded-2xl border border-border bg-card transition-all hover:border-primary/40 hover:shadow-md"
               >
                 <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
-                  {/* Image placeholder */}
-                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-xl bg-muted/50 lg:w-32">
-                    <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
+                  {/* Image render */}
+                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-xl bg-muted/50 lg:w-32 overflow-hidden border border-border/50">
+                    {report.imageUrl ? (
+                      <img src={report.imageUrl} alt="Hazard" className="h-full w-full object-cover" />
+                    ) : (
+                      <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
+                    )}
                   </div>
 
                   {/* Info */}
                   <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                        <Ticket className="h-3.5 w-3.5 text-muted-foreground" />
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-foreground bg-muted/50 px-2 py-0.5 rounded">
+                        <Ticket className="h-3.5 w-3.5 text-primary" />
                         <span className="font-mono">{report.ticketId}</span>
                       </div>
                       <Badge
                         variant="outline"
-                        className={`${riskColors[report.riskLevel]} border text-xs`}
+                        className={`${riskColors[report.riskLevel]} border text-[10px] uppercase tracking-wider font-bold shadow-sm`}
                       >
                         {report.riskLevel} Risk
                       </Badge>
                       <Badge
                         variant="outline"
-                        className={`${statusColors[report.status]} border text-xs`}
+                        className={`${statusColors[report.status]} border text-[10px] uppercase tracking-wider font-bold shadow-sm`}
                       >
                         {report.status}
                       </Badge>
                     </div>
 
-                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground font-medium">
                       {report.description}
                     </p>
 
