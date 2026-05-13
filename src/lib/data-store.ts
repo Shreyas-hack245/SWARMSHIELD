@@ -112,7 +112,7 @@ const SAMPLE_REPORTS: Report[] = [
         createdAt: "2026-02-23T10:00:00Z",
       }
     ],
-    postCleanupImageUrl: "",
+    postCleanupImageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhT66u6761rW_9O-hYjW5-4H04O6p6Gz0kGA&s",
   },
     {
     id: "4",
@@ -141,7 +141,7 @@ const SAMPLE_REPORTS: Report[] = [
     createdAt: "2026-02-20T11:20:00Z",
     upvotes: ["user-2", "user-6"],
     comments: [],
-    postCleanupImageUrl: "",
+    postCleanupImageUrl: "https://static.vecteezy.com/system/resources/previews/007/582/385/non_2x/cleaned-drainage-canal-at-the-edge-of-the-city-free-photo.jpg",
   },
   {
     id: "6",

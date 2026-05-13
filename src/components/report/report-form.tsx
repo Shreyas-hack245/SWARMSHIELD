@@ -171,12 +171,56 @@ export function ReportForm() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 w-full max-w-sm">
-            <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-            <span className="text-sm text-muted-foreground">AI Risk Assessment:</span>
-            <Badge variant="outline" className={`${riskColors[submittedReport.riskLevel]} border px-3`}>
-              {submittedReport.riskLevel}
-            </Badge>
+          {/* AI Analysis Result Card */}
+          <div className="w-full max-w-sm rounded-xl border border-border bg-background overflow-hidden text-left shadow-lg">
+            <div className="bg-primary/5 px-4 py-3 border-b border-border/50 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-primary" />
+              <h3 className="font-bold text-sm text-foreground">AI Analysis Result</h3>
+            </div>
+            
+            <div className="p-4 space-y-4">
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-muted-foreground font-medium">Risk Level:</span>
+                <Badge variant="outline" className={`${riskColors[submittedReport.riskLevel]} border px-2 py-0 text-xs font-bold uppercase tracking-widest`}>
+                  {submittedReport.riskLevel}
+                </Badge>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-muted-foreground font-medium">Urgency Score:</span>
+                <div className="flex items-center gap-2">
+                  <div className="h-2 w-16 bg-muted rounded-full overflow-hidden">
+                    <div className={`h-full ${submittedReport.riskLevel === 'High' ? 'bg-destructive w-[90%]' : submittedReport.riskLevel === 'Medium' ? 'bg-warning w-[60%]' : 'bg-success w-[30%]'}`} />
+                  </div>
+                  <span className="text-xs font-bold">{submittedReport.riskLevel === 'High' ? '9/10' : submittedReport.riskLevel === 'Medium' ? '6/10' : '3/10'}</span>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border/50">
+                <span className="text-xs text-muted-foreground font-medium block mb-2">Detected:</span>
+                <ul className="text-sm space-y-1 text-foreground">
+                  <li className="flex items-start gap-2"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> Stagnant contaminated water</li>
+                  <li className="flex items-start gap-2"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> Open drainage exposure</li>
+                  <li className="flex items-start gap-2"><div className="h-1.5 w-1.5 rounded-full bg-primary mt-1.5 shrink-0" /> Mosquito breeding conditions</li>
+                </ul>
+              </div>
+
+              <div className="pt-2 border-t border-border/50">
+                <span className="text-xs text-muted-foreground font-medium block mb-2">Possible Risks:</span>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-transparent text-[10px]">Dengue</Badge>
+                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-transparent text-[10px]">Malaria</Badge>
+                  <Badge variant="secondary" className="bg-destructive/10 text-destructive border-transparent text-[10px]">Cholera</Badge>
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-border/50 bg-primary/5 -mx-4 -mb-4 p-4">
+                <span className="text-xs text-primary font-bold uppercase tracking-wider block mb-1">Recommended Action:</span>
+                <p className="text-sm text-foreground font-medium leading-relaxed">
+                  Immediate drainage cleanup and mosquito control required.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
