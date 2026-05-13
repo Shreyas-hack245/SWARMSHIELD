@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useRef, useEffect } from "react"
+import { cn } from "@/lib/utils"
 import { addReport, type Report } from "@/lib/data-store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,6 +17,7 @@ import {
   Ticket,
   AlertTriangle,
   Shield,
+  Sparkles,
 } from "lucide-react"
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet"
 import L from "leaflet"
@@ -68,9 +70,23 @@ export function ReportForm() {
   const [description, setDescription] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLocating, setIsLocating] = useState(false)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [submittedReport, setSubmittedReport] = useState<Report | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
+  const handleAiAnalysis = () => {
+    if (!imagePreview) {
+      alert("Please upload an image first")
+      return
+    }
+    
+    setIsAnalyzing(true)
+    // Mocking Gemini AI analysis delay
+    setTimeout(() => {
+      setDescription("The uploaded image appears to show stagnant wastewater near a construction area, with exposed pipes, muddy ground, and poor drainage conditions. This environment may contribute to water contamination, mosquito breeding, foul odor, and potential public health risks for nearby residents and workers.")
+      setIsAnalyzing(false)
+    }, 2500)
+  }
   
   const currentPosition = parseLocation(gpsLocation)
 
@@ -158,57 +174,85 @@ export function ReportForm() {
           <div className="flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-3 w-full max-w-sm">
             <AlertTriangle className="h-4 w-4 text-muted-foreground" />
             <span className="text-sm text-muted-foreground">AI Risk Assessment:</span>
-            <Badge variant="outline" className={`${riskColors[submittedReport.riskLevel]} border ml-auto`}>
+            <Badge variant="outline" className={`${riskColors[submittedReport.riskLevel]} border px-3`}>
               {submittedReport.riskLevel}
             </Badge>
           </div>
-
-          <Button 
-            className="mt-4 rounded-xl w-full max-w-sm" 
-            onClick={() => {
-              setSubmittedReport(null)
-              setImagePreview(null)
-              setPincode("")
-              setDistrict("")
-              setGpsLocation("")
-              setDescription("")
-            }}
-          >
-            Submit Another Report
-          </Button>
         </div>
+
+        <Button 
+          variant="outline" 
+          className="mt-10 rounded-xl"
+          onClick={() => {
+            setSubmittedReport(null)
+            setImagePreview(null)
+            setPincode("")
+            setDistrict("")
+            setGpsLocation("")
+            setDescription("")
+          }}
+        >
+          Submit Another Report
+        </Button>
       </div>
     )
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl border border-border bg-card p-6 lg:p-8">
-      <div className="flex flex-col gap-6">
-        <div>
-          <Label className="mb-2 block text-sm font-medium text-foreground">Upload Photo / Video Evidence</Label>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-2xl">
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <Label>Upload Evidence</Label>
           <div 
             onClick={() => fileInputRef.current?.click()} 
-            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 p-8 transition-colors hover:border-primary/40 hover:bg-primary/5 group"
+            className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/30 p-8 transition-colors hover:border-primary/40 hover:bg-primary/5 group relative overflow-hidden"
           >
             {imagePreview ? (
-              <img src={imagePreview} className="max-h-48 rounded-lg object-cover shadow-sm" />
+              <div className="relative group/preview">
+                <img src={imagePreview} className="max-h-48 rounded-lg object-cover shadow-sm transition-opacity group-hover/preview:opacity-40" />
+                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/preview:opacity-100 transition-opacity">
+                  <p className="text-sm font-bold bg-background/80 px-3 py-1 rounded-full border border-border">Change Image</p>
+                </div>
+              </div>
             ) : (
               <>
                 <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
                   <ImageIcon className="h-7 w-7 text-primary" />
                 </div>
                 <p className="mt-3 text-sm font-medium">Click to upload evidence</p>
-                <p className="mt-1 text-xs text-muted-foreground">PNG, JPG, MP4 up to 10MB</p>
+                <p className="mt-1 text-xs text-muted-foreground">PNG, JPG up to 10MB</p>
               </>
+            )}
+            {isAnalyzing && (
+              <div className="absolute inset-0 bg-primary/10 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 animate-in fade-in">
+                <div className="flex gap-1">
+                  <div className="h-2 w-2 bg-primary rounded-full animate-bounce [animation-delay:-0.3s]"></div>
+                  <div className="h-2 w-2 bg-primary rounded-full animate-bounce [animation-delay:-0.15s]"></div>
+                  <div className="h-2 w-2 bg-primary rounded-full animate-bounce"></div>
+                </div>
+                <p className="text-sm font-bold text-primary tracking-wide uppercase">AI Scanning Image...</p>
+              </div>
             )}
             <input 
               ref={fileInputRef} 
               type="file" 
-              accept="image/*,video/*" 
+              accept="image/*" 
               onChange={handleImageChange} 
               className="hidden" 
             />
           </div>
+          {imagePreview && !isAnalyzing && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={(e) => { e.stopPropagation(); handleAiAnalysis(); }}
+              className="mt-2 w-full gap-2 rounded-xl bg-primary/5 border border-primary/20 text-primary hover:bg-primary/10 hover:border-primary/30 py-6"
+            >
+              <Sparkles className="h-4 w-4" />
+              Analyze with Gemini AI
+            </Button>
+          )}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -280,26 +324,32 @@ export function ReportForm() {
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="description">Description</Label>
+          <div className="flex items-center justify-between">
+            <Label htmlFor="description">Description</Label>
+            {isAnalyzing && <span className="text-[10px] font-bold text-primary animate-pulse tracking-widest uppercase">AI is writing...</span>}
+          </div>
           <Textarea 
             id="description"
             value={description} 
             onChange={(e) => setDescription(e.target.value)} 
             placeholder="Describe the issue, type of stagnant water, etc..." 
-            className="min-h-[120px] rounded-xl" 
+            className={cn(
+              "min-h-[120px] rounded-xl transition-all duration-500",
+              isAnalyzing && "opacity-50 ring-2 ring-primary/20"
+            )} 
             required 
           />
         </div>
 
-        <Button type="submit" size="lg" className="w-full rounded-xl gap-2" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="w-full rounded-xl gap-2 h-14 text-base font-bold shadow-xl shadow-primary/10 hover:shadow-primary/20 transition-all active:scale-[0.98]" disabled={isSubmitting}>
           {isSubmitting ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Loader2 className="h-5 w-5 animate-spin" />
               Submitting Report...
             </>
           ) : (
             <>
-              <Upload className="h-4 w-4" />
+              <Upload className="h-5 w-5" />
               Submit Report
             </>
           )}
