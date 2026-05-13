@@ -19,8 +19,12 @@ export function ReportsDashboard() {
   const [activeFilter, setActiveFilter] = useState<FilterType>("All")
   const [reports, setReports] = useState<Report[]>([])
 
-  useEffect(() => {
+  const refreshReports = () => {
     setReports(getReports())
+  }
+
+  useEffect(() => {
+    refreshReports()
   }, [])
 
   const filteredReports = reports.filter((report) => {
@@ -74,7 +78,7 @@ export function ReportsDashboard() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredReports.map((report) => (
-            <ReportCard key={report.id} report={report} />
+            <ReportCard key={report.id} report={report} onUpdate={refreshReports} />
           ))}
         </div>
       )}
