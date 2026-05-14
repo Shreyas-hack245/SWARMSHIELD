@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useRef } from "react"
-import { getReports, markAsCleaned, type Report } from "@/lib/data-store"
+import { getReports, markAsCleaned, login, type Report } from "@/lib/data-store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -44,7 +44,11 @@ export function OfficerDashboard() {
 
   function handleLogin(e: React.FormEvent) {
     e.preventDefault()
-    // Simulated login - no real auth
+    const result = login(username, password)
+    if (result.error) {
+      alert(result.error)
+      return
+    }
     setIsLoggedIn(true)
     setReports(getReports())
   }
@@ -63,10 +67,13 @@ export function OfficerDashboard() {
     fileInputRefs.current[id]?.click()
   }
 
-  function handleCleanupImageChange(id: string) {
-    // In a real app, this would upload the file
-    markAsCleaned(id, "uploaded")
-    setReports(getReports())
+  function handleCleanupImageChange(id: string, e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (file) {
+      const imageUrl = URL.createObjectURL(file)
+      markAsCleaned(id, imageUrl)
+      setReports(getReports())
+    }
   }
 
   if (!isLoggedIn) {
@@ -95,13 +102,13 @@ export function OfficerDashboard() {
             <div className="flex flex-col gap-5">
               <div>
                 <Label htmlFor="username" className="mb-2 block text-sm font-medium text-foreground">
-                  Username
+                  Email Address
                 </Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id="username"
-                    placeholder="Enter your username"
+                    placeholder="Enter your email"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     className="rounded-xl pl-10"
@@ -143,7 +150,7 @@ export function OfficerDashboard() {
             </div>
 
             <p className="mt-4 text-center text-xs text-muted-foreground">
-              Demo: Enter any credentials to access the dashboard
+              Demo: officer@swarmshield.gov / admin
             </p>
           </form>
         </div>
@@ -257,8 +264,13 @@ export function OfficerDashboard() {
               >
                 <div className="flex flex-col gap-4 p-5 lg:flex-row lg:items-center">
                   {/* Image render */}
-                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-xl bg-muted/50 lg:w-32 overflow-hidden border border-border/50">
-                    {report.imageUrl ? (
+                  <div className="flex h-24 w-full shrink-0 items-center justify-center rounded-xl bg-muted/50 lg:w-32 overflow-hidden border border-border/50 relative">
+                    {report.postCleanupImageUrl ? (
+                      <div className="flex w-full h-full relative">
+                        <img src={report.postCleanupImageUrl} alt="Cleaned" className="h-full w-full object-cover" />
+                        <div className="absolute bottom-1 right-1 bg-success/80 text-success-foreground text-[10px] px-1.5 py-0.5 rounded shadow">After</div>
+                      </div>
+                    ) : report.imageUrl ? (
                       <img src={report.imageUrl} alt="Hazard" className="h-full w-full object-cover" />
                     ) : (
                       <ImageIcon className="h-8 w-8 text-muted-foreground/30" />
@@ -340,7 +352,7 @@ export function OfficerDashboard() {
                           ref={(el) => {
                             fileInputRefs.current[report.id] = el
                           }}
-                          onChange={() => handleCleanupImageChange(report.id)}
+                          onChange={(e) => handleCleanupImageChange(report.id, e)}
                         />
                       </>
                     ) : (

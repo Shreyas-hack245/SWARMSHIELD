@@ -37,7 +37,7 @@ export interface Report {
 
 // PERSISTENCE HELPERS
 const STORAGE_KEYS = {
-  REPORTS: "swarmshield_reports",
+  REPORTS: "swarmshield_reports_v3",
   USERS: "swarmshield_users",
   CURRENT_USER: "swarmshield_current_user"
 }
@@ -112,17 +112,17 @@ const SAMPLE_REPORTS: Report[] = [
         createdAt: "2026-02-23T10:00:00Z",
       }
     ],
-    postCleanupImageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQhT66u6761rW_9O-hYjW5-4H04O6p6Gz0kGA&s",
+    postCleanupImageUrl: "https://cleanwaterpro.ca/wp-content/uploads/2022/11/residential-pond-algae-remediation-water-aeration.jpg",
   },
     {
     id: "4",
     ticketId: "SS-2026-0004",
-    imageUrl: "https://static.toiimg.com/thumb/msid-65111572,width-1280,height-720,resizemode-4/65111572.jpg",
+    imageUrl: "https://h2oglobalnews.com/wp-content/uploads/2025/05/What-Is-Stagnant-Water-810x540.webp",
     pincode: "600001",
     district: "Chennai",
     gpsLocation: "13.0827, 80.2707",
     description: "Small puddle formed in a vacant lot. Minor water collection observed after recent rainfall.",
-    riskLevel: "Low",
+    riskLevel: "High",
     status: "Pending",
     createdAt: "2026-02-21T16:45:00Z",
     upvotes: [],
@@ -141,7 +141,7 @@ const SAMPLE_REPORTS: Report[] = [
     createdAt: "2026-02-20T11:20:00Z",
     upvotes: ["user-2", "user-6"],
     comments: [],
-    postCleanupImageUrl: "https://static.vecteezy.com/system/resources/previews/007/582/385/non_2x/cleaned-drainage-canal-at-the-edge-of-the-city-free-photo.jpg",
+    postCleanupImageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ-yc1QK0seWJCz4QI6uarFrshtzLZDt4zoew&s",
   },
   {
     id: "6",
