@@ -1,6 +1,9 @@
 export type RiskLevel = "Low" | "Medium" | "High"
 export type ReportStatus = "Pending" | "Cleaned"
 
+import lake1 from "./lake-01.png"
+import lake2 from "./lake-02.png"
+
 export interface User {
   id: string
   name: string
@@ -37,7 +40,7 @@ export interface Report {
 
 // PERSISTENCE HELPERS
 const STORAGE_KEYS = {
-  REPORTS: "swarmshield_reports_v3",
+  REPORTS: "swarmshield_reports_v5",
   USERS: "swarmshield_users",
   CURRENT_USER: "swarmshield_current_user"
 }
@@ -94,7 +97,7 @@ const SAMPLE_REPORTS: Report[] = [
   {
     id: "3",
     ticketId: "SS-2026-0003",
-    imageUrl: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzT-pJ3ssEkNz12WC8LnD7VHyOzMQKmbLiTQ&s",
+    imageUrl: lake1,
     pincode: "400001",
     district: "Mumbai",
     gpsLocation: "19.0760, 72.8777",
@@ -112,9 +115,9 @@ const SAMPLE_REPORTS: Report[] = [
         createdAt: "2026-02-23T10:00:00Z",
       }
     ],
-    postCleanupImageUrl: "https://cleanwaterpro.ca/wp-content/uploads/2022/11/residential-pond-algae-remediation-water-aeration.jpg",
+    postCleanupImageUrl: lake2,
   },
-    {
+  {
     id: "4",
     ticketId: "SS-2026-0004",
     imageUrl: "https://h2oglobalnews.com/wp-content/uploads/2025/05/What-Is-Stagnant-Water-810x540.webp",
@@ -174,7 +177,7 @@ export function getCurrentUser() {
 
 export function register(name: string, email: string, password: string, role: "User" | "Officer" = "User") {
   if (users.find(u => u.email === email)) return { error: "Email already exists" }
-  
+
   const newUser: User = {
     id: Math.random().toString(36).substr(2, 9),
     name,
@@ -183,10 +186,10 @@ export function register(name: string, email: string, password: string, role: "U
     role,
     avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${email}`
   }
-  
+
   users.push(newUser)
   saveToStorage(STORAGE_KEYS.USERS, users)
-  
+
   currentUser = newUser
   saveToStorage(STORAGE_KEYS.CURRENT_USER, currentUser)
   return { user: newUser }
@@ -195,7 +198,7 @@ export function register(name: string, email: string, password: string, role: "U
 export function login(email: string, password: string) {
   const user = users.find(u => u.email === email && u.password === password)
   if (!user) return { error: "Invalid email or password" }
-  
+
   currentUser = user
   saveToStorage(STORAGE_KEYS.CURRENT_USER, currentUser)
   return { user: currentUser }
@@ -220,7 +223,7 @@ export function addReport(data: {
 }): Report {
   const riskLevels: RiskLevel[] = ["Low", "Medium", "High"]
   const riskLevel = data.riskLevel || riskLevels[Math.floor(Math.random() * riskLevels.length)]
-  
+
   const report: Report = {
     id: String(Date.now()),
     ticketId: `SS-2026-${String(reports.length + 1).padStart(4, "0")}`,
@@ -235,7 +238,7 @@ export function addReport(data: {
     upvotes: [],
     comments: [],
   }
-  
+
   reports = [report, ...reports]
   saveToStorage(STORAGE_KEYS.REPORTS, reports)
   return report
@@ -244,17 +247,17 @@ export function addReport(data: {
 export function toggleUpvote(reportId: string, userId: string) {
   const index = reports.findIndex(r => r.id === reportId)
   if (index === -1) return
-  
+
   const report = reports[index]
   const upvotes = [...report.upvotes]
   const userIndex = upvotes.indexOf(userId)
-  
+
   if (userIndex === -1) {
     upvotes.push(userId)
   } else {
     upvotes.splice(userIndex, 1)
   }
-  
+
   reports[index] = { ...report, upvotes }
   saveToStorage(STORAGE_KEYS.REPORTS, reports)
   return [...reports]
@@ -263,7 +266,7 @@ export function toggleUpvote(reportId: string, userId: string) {
 export function addComment(reportId: string, text: string, user: User) {
   const index = reports.findIndex(r => r.id === reportId)
   if (index === -1) return
-  
+
   const report = reports[index]
   const comment: Comment = {
     id: Math.random().toString(36).substr(2, 9),
@@ -273,12 +276,12 @@ export function addComment(reportId: string, text: string, user: User) {
     text: text,
     createdAt: new Date().toISOString(),
   }
-  
-  reports[index] = { 
-    ...report, 
-    comments: [...report.comments, comment] 
+
+  reports[index] = {
+    ...report,
+    comments: [...report.comments, comment]
   }
-  
+
   saveToStorage(STORAGE_KEYS.REPORTS, reports)
   return [...reports]
 }
@@ -286,7 +289,7 @@ export function addComment(reportId: string, text: string, user: User) {
 export function markAsCleaned(id: string, postCleanupImageUrl?: string): Report | null {
   const index = reports.findIndex((r) => r.id === id)
   if (index === -1) return null
-  
+
   reports[index] = {
     ...reports[index],
     status: "Cleaned",
